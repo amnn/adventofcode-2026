@@ -1,0 +1,5 @@
+(executable
+ (public_name day01)
+ (name day01)
+ (modules day01)
+ (libraries adventofcode))
