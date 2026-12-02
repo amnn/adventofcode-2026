@@ -3,3 +3,9 @@
  (name day01)
  (modules day01)
  (libraries adventofcode))
+
+(executable
+ (public_name day02)
+ (name day02)
+ (modules day02)
+ (libraries adventofcode))
