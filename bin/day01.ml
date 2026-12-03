@@ -2,13 +2,6 @@ module Inttbl = Hashtbl.Make (Int)
 
 let counts = Inttbl.create 100
 
-let rec each_line f =
-  match input_line stdin with
-  | line ->
-      f line;
-      each_line f
-  | exception End_of_file -> ()
-
 let fst k =
   Inttbl.to_seq counts |> List.of_seq
   |> List.sort (fun (_, a) (_, b) -> compare b a)
@@ -22,10 +15,11 @@ let lst k =
 let product = List.fold_left (fun acc (n, _) -> acc * n) 1
 
 let () =
-  each_line @@ fun line ->
-  let n = int_of_string line in
-  let prev = Option.value ~default:0 (Inttbl.find_opt counts n) in
-  Inttbl.replace counts n (prev + 1)
+  In_channel.input_lines stdin
+  |> List.iter @@ fun line ->
+     let n = int_of_string line in
+     let prev = Option.value ~default:0 (Inttbl.find_opt counts n) in
+     Inttbl.replace counts n (prev + 1)
 
 let part1 = fst 3 |> product
 let () = Printf.printf "Part 1: %d\n" part1
