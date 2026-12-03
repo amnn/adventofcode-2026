@@ -2,10 +2,16 @@
  (public_name day01)
  (name day01)
  (modules day01)
- (libraries adventofcode))
+ (libraries advent))
 
 (executable
  (public_name day02)
  (name day02)
  (modules day02)
- (libraries adventofcode))
+ (libraries advent))
+
+(executable
+ (public_name day03)
+ (name day03)
+ (modules day03)
+ (libraries advent))
