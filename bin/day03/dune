@@ -1,0 +1,3 @@
+(executable
+ (public_name day03)
+ (libraries advent))
