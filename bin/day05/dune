@@ -1,0 +1,6 @@
+(executable
+ (public_name day05)
+ (libraries advent))
+
+(ocamlyacc parser)
+(ocamllex lexer)
