@@ -1,0 +1,29 @@
+(** Directed Graphs
+
+    This library provides a functor implementing a directed graph data
+    structure. The functor is parameterized on the node type, (which must be
+    hashable).
+
+    Nodes are unique (the graph can have at most instance of a node inserted
+    into it) and edges are directed but not unique (the graph can have multiple
+    edges between the same two nodes). *)
+module Make : (N : Hashtbl.HashedType) -> sig
+  type n = N.t
+  type t
+
+  val make : unit -> t
+  (** [make ()] creates a new empty graph. *)
+
+  val size : t -> int
+  (** [size g] returns the number of nodes in the graph [g]. *)
+
+  val nodes : t -> n Seq.t
+  (** [nodes g] returns a sequence of all nodes in the graph [g]. *)
+
+  val neighbours : t -> n -> n list
+  (** [neighbours g a] returns the list of nodes [b] such that there is an edge
+      [a -> b] in the graph [g]. *)
+
+  val add : t -> n -> n -> unit
+  (** [add g a b] adds a directed edge [a -> b] to the graph [g]. *)
+end
