@@ -21,7 +21,7 @@ let fill graph n =
     if not (mem dists n) then begin
       add dists n d;
       Graph.neighbours graph n
-      |> List.iter @@ fun m -> Queue.push (m, d + 1) queue
+      |> List.iter @@ fun (_, m) -> Queue.push (m, d + 1) queue
     end
   done;
   dists
@@ -46,8 +46,8 @@ let () =
   In_channel.input_lines stdin
   |> List.concat_map edges
   |> List.iter @@ fun (a, b) ->
-     Graph.add graph a b;
-     Graph.add graph b a
+     Graph.add graph a () b;
+     Graph.add graph b () a
 
 (** Figure out the dimensions of the grid based on the number of nodes in the
     graph (it is assumed to be a regular grid). *)
