@@ -1,4 +1,6 @@
 (include_subdirs qualified)
 
 (library
- (name advent))
+ (name advent)
+ (libraries z3 zarith)
+ (root_module Deps))

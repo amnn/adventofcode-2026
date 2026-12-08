@@ -9,7 +9,7 @@
 %token <int> NUM
 
 %start commands
-%type <(string * string Command.t) list> commands
+%type <(string * Command.t) list> commands
 
 %%
 
@@ -18,8 +18,8 @@ command:
 ;
 
 instr:
-    AT point                { Command.Abs $2 }
-  | point FROM IDENT        { Command.Rel ($1, $3) }
+    AT point                { Command.Abs (fst $2, snd $2) }
+  | point FROM IDENT        { Command.Rel (fst $1, snd $1, $3) }
   | BETWEEN IDENT AND IDENT { Command.Mid ($2, $4) }
 ;
 

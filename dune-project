@@ -2,10 +2,15 @@
 
 (name adventofcode)
 
+(generate_opam_files true)
+
 (authors "Ashok Menon")
+(maintainers "Ashok Menon")
 
 (package
  (name adventofcode)
- (description "Solutions to Advent of Code 2026")
+ (synopsis "Solutions to Advent of Code 2026")
  (depends
-  (ocaml (= 5.5.2))))
+  (ocaml (= 5.5.2))
+  z3
+  zarith))

@@ -1,50 +1,25 @@
-module Graph = Advent.Graph.Make (String)
-module StringMap = Map.Make (String)
-module StringSet = Set.Make (String)
-module Stringtbl = Hashtbl.Make (String)
+module Z = Advent.Z3.Make ()
 
-type node = {
-  id : string;
-  mutable value : Command.pt option;
-  mutable edges : node Command.t list;
-}
+let solver = Z.make ()
 
-let graph =
-  let nodes = Stringtbl.create 16 in
-  let node id =
-    match Stringtbl.find_opt nodes id with
-    | Some n -> n
-    | None ->
-        let n = { id; value = None; edges = [] } in
-        Stringtbl.add nodes id n;
-        n
-  in
-
-  let add n c =
-    n.edges <- c :: n.edges;
-    Command.invert n c |> List.iter @@ fun (m, c) -> m.edges <- c :: m.edges
-  in
-
+let () =
   Lexing.from_channel stdin
   |> Parser.commands Lexer.token
-  |> List.iter (fun (n, c) -> add (node n) (Command.map node c));
+  |> List.iter @@ fun (n, c) -> Command.constrain (module Z) solver n c
 
-  nodes
+let model =
+  match Z.solve solver with
+  | Ok m -> m
+  | Error s ->
+      failwith (Printf.sprintf "Z3 failed: %s" (Z3.Solver.string_of_status s))
 
-let rec resolve' ctx n =
-  let open StringSet in
-  match n.value with
-  | Some v -> Some v
-  | None when mem n.id ctx -> None
-  | None ->
-      let ctx = add n.id ctx in
-      n.value <- n.edges |> List.find_map (Command.eval (resolve' ctx));
-      n.value
+let coord n =
+  let open Z.Syntax in
+  var n |> Z.eval model |> Option.get
 
-let resolve n =
-  n |> Stringtbl.find graph |> resolve' StringSet.empty |> Option.get
-
-let p1x, p1y = resolve "SHOVEL"
-let () = Printf.printf "Part 1: %d,%d\n%!" p1x p1y
-let p2x, p2y = resolve "X"
-let () = Printf.printf "Part 2: %d,%d\n%!" p2x p2y
+let p1x = coord "SHOVELx"
+let p1y = coord "SHOVELy"
+let () = Printf.printf "Part 1: %s,%s\n%!" p1x p1y
+let p2x = coord "Xx"
+let p2y = coord "Xy"
+let () = Printf.printf "Part 2: %s,%s\n%!" p2x p2y
