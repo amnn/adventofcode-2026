@@ -14,6 +14,10 @@ val make : int -> int -> 'a -> 'a t
 
     Raises an exception if not all the rows have the same length. *)
 
+val copy : 'a t -> 'a t
+(** [copy grid] creates a new grid with the same dimensions and values as
+    [grid]. *)
+
 val read : in_channel -> (char -> 'a) -> 'a t
 (** [read ic f] reads a grid from the input channel [ic], using [f] to convert
     characters to values. *)
@@ -55,6 +59,9 @@ val printf : (out_channel -> 'a -> unit) -> out_channel -> 'a t -> unit
 module Syntax : sig
   val ( .%[] ) : 'a t -> int * int -> 'a option
   (** [grid.%[x, y]] is equivalent to [get grid x y]. *)
+
+  val ( .![] ) : 'a t -> int * int -> 'a
+  (** Like [grid.%[x, y] but assumes the bounds are valid. *)
 
   val ( .%[]<- ) : 'a t -> int * int -> 'a -> unit
   (** [grid.%[x, y]<- value] is equivalent to [set grid x y value]. *)

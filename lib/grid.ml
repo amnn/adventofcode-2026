@@ -6,6 +6,8 @@ exception Out_of_bounds of int * int
 let make width height value =
   { width; height; data = Array.make (width * height) value }
 
+let copy g = { g with data = Array.copy g.data }
+
 let read ic f =
   let lines = In_channel.input_lines ic in
   let height = List.length lines in
@@ -47,6 +49,7 @@ let printf f oc g =
 
 module Syntax = struct
   let ( .%[] ) g (x, y) = get g x y
+  let ( .![] ) g (x, y) = get g x y |> Option.get
   let ( .%[]<- ) g (x, y) v = set g x y v
   let ( .$[]<- ) g (x, y) f = update g x y f
 end
