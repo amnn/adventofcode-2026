@@ -9,7 +9,14 @@ let make width height value =
 let copy g = { g with data = Array.copy g.data }
 
 let read ic f =
-  let lines = In_channel.input_lines ic in
+  let rec lines () =
+    let open Seq in
+    match In_channel.input_line ic with
+    | None | Some "" -> Nil
+    | Some line -> Cons (line, lines)
+  in
+
+  let lines = List.of_seq lines in
   let height = List.length lines in
   let width = List.(if is_empty lines then 0 else String.length (hd lines)) in
   let process line =
