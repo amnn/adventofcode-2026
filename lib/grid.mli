@@ -44,9 +44,13 @@ val update : 'a t -> int -> int -> ('a -> 'a) -> unit
 
     Raises an exception if (x, y) is out of bounds. *)
 
-val iterxy : 'a t -> (int -> int -> 'a -> unit) -> unit
-(** [iterxy grid f] applies function [f] to each position (x, y) and its value
+val to_seqxy : 'a t -> (int * int * 'a) Seq.t
+(** [to_seqxy grid] returns a sequence of (x, y, value) tuples for each position
     in the grid. *)
+
+val printf : (out_channel -> 'a -> unit) -> out_channel -> 'a t -> unit
+(** [printf f oc grid] prints the grid to the output channel [oc], using [f] to
+    convert values to characters. *)
 
 module Syntax : sig
   val ( .%[] ) : 'a t -> int * int -> 'a option

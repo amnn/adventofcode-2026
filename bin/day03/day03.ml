@@ -52,11 +52,13 @@ let squares x y =
   aux 1 0 0
 
 let () =
-  let part1 = ref 0 in
-  Grid.iterxy grid (fun x y _ -> part1 := !part1 + aligned_squares x y);
-  Printf.printf "Part 1: %d\n" !part1
+  Grid.to_seqxy grid
+  |> Seq.map (fun (x, y, _) -> aligned_squares x y)
+  |> Seq.fold_left ( + ) 0
+  |> Printf.printf "Part 1: %d\n%!"
 
 let () =
-  let part2 = ref 0 in
-  Grid.iterxy grid (fun x y _ -> part2 := !part2 + squares x y);
-  Printf.printf "Part 2: %d\n" !part2
+  Grid.to_seqxy grid
+  |> Seq.map (fun (x, y, _) -> squares x y)
+  |> Seq.fold_left ( + ) 0
+  |> Printf.printf "Part 2: %d\n%!"

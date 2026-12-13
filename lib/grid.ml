@@ -32,11 +32,17 @@ let update g x y f =
   if bounded g x y then g.data.(idx g x y) <- f g.data.(idx g x y)
   else raise (Out_of_bounds (x, y))
 
-let iterxy g f =
+let to_seqxy g =
+  let x i = i mod g.width in
+  let y i = i / g.width in
+  Array.to_seqi g.data |> Seq.map (fun (i, v) -> (x i, y i, v))
+
+let printf f oc g =
   for y = 0 to g.height - 1 do
     for x = 0 to g.width - 1 do
-      f x y g.data.(idx g x y)
-    done
+      f oc g.data.(idx g x y)
+    done;
+    output_char oc '\n'
   done
 
 module Syntax = struct
