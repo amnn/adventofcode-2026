@@ -9,42 +9,104 @@ let of_char = function
   | 'S' -> Shelter
   | c -> failwith (Printf.sprintf "Invalid cell character: %c" c)
 
-let sequential g =
+let none_or p = function None -> true | Some x -> p x
+
+let find g c =
+  let open Grid.Syntax in
+  Grid.to_seqxy g
+  |> Seq.filter (fun (_, _, c') -> c' = c)
+  |> Seq.map (fun (x, y, _) -> (x, y))
+
+let fill g from =
   let open Grid.Syntax in
   let open Grid in
-  let fill = make (width g) (height g) 0 in
-  let robots =
-    to_seqxy g
-    |> Seq.filter (fun (_, _, c) -> c = Robot)
-    |> Seq.map (fun (x, y, _) -> (x, y))
-  in
+  let w = width g and h = height g in
+  let a = w * h in
+  let fill = make w h a in
 
-  robots |> Seq.iter (fun (x, y) -> fill.%[x, y] <- 1);
-  let frontier = Queue.of_seq robots in
-  let push i j d =
-    if fill.%[i, j] = Some 0 && g.![i, j] <> Crystal then begin
+  let frontier = Queue.create () in
+  let push d (i, j) =
+    if fill.%[i, j] = Some a && g.![i, j] <> Crystal then begin
       fill.%[i, j] <- d;
       Queue.push (i, j) frontier
     end
   in
 
+  Seq.iter (push 0) from;
   while not (Queue.is_empty frontier) do
     let x, y = Queue.pop frontier in
     let d = fill.![x, y] + 1 in
-    push x (y + 1) d;
-    push (x + 1) y d;
-    push x (y - 1) d;
-    push (x - 1) y d
+    push d (x + 1, y);
+    push d (x - 1, y);
+    push d (x, y + 1);
+    push d (x, y - 1)
   done;
 
-  to_seqxy g
-  |> Seq.filter (fun (_, _, c) -> c = Shelter)
-  |> Seq.map (fun (x, y, _) -> fill.![x, y])
-  |> Seq.filter (fun d -> d > 0)
-  |> Seq.map (fun d -> d - 1)
+  fill
+
+let sequential g =
+  let open Grid.Syntax in
+  let open Grid in
+  let dist = find g Robot |> fill g in
+
+  find g Shelter
+  |> Seq.map (fun (x, y) -> dist.![x, y])
   |> Seq.fold_left ( + ) 0
 
-let broadcast g = 0
+let broadcast g =
+  let open Grid.Syntax in
+  let open Grid in
+  (* In all inputs, each robot and its corresponding shelter reside in their
+     own walled off column. This fact is used to simplify various tests. *)
+
+  (* Normalize robot and shelter positions by x-coordinate to match them up. *)
+  let norm = List.sort (fun (a, _) (b, _) -> compare a b) in
+  let robots = find g Robot |> List.of_seq |> norm in
+  let shelters = find g Shelter |> List.of_seq |> norm in
+
+  (* Flood fill from the shelters to get a consistent A* search heuristic. *)
+  let h = shelters |> List.to_seq |> fill g in
+  let h = List.fold_left (fun d (x, y) -> max d  h.![x, y]) 0 in
+
+  let queue = Dqueue.create () in
+  Dqueue.add queue (h robots, robots);
+
+  let dists = Hashtbl.create 100 in
+  Hashtbl.add dists robots 0;
+
+  (** Update the candidate distance for [robots] to [d] if that is a better
+      candidate. *)
+  let relax d robots =
+    match Hashtbl.find_opt dists robots with
+    | Some d' when d >= d' -> ()
+    | _ ->
+        Hashtbl.replace dists robots d;
+        Dqueue.add queue (d + h robots, robots)
+  in
+
+  (** Move all robots by [dx, dy]. Robots that cannot obey the instruction
+      remain where they are. *)
+  let move (dx, dy) =
+    List.map @@ fun (x, y) ->
+    let x' = x + dx and y' = y + dy in
+    if g.%[x', y'] |> none_or (fun c -> c = Crystal) then (x, y) else (x', y')
+  in
+
+  let rec aux () =
+    let dh, robots = Dqueue.pop_min queue |> Option.get in
+    let h = h robots and d = Hashtbl.find dists robots in
+    if d + h < dh then aux ()
+    else if h = 0 then d
+    else begin
+      relax (d + 1) (move (+0, -1) robots);
+      relax (d + 1) (move (+1, +0) robots);
+      relax (d + 1) (move (+0, +1) robots);
+      relax (d + 1) (move (-1, +0) robots);
+      aux ()
+    end
+  in
+
+  aux ()
 
 let rec grids () =
   let open Seq in
