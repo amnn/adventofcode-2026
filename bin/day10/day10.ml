@@ -1,3 +1,4 @@
+module Dqueue = Advent.Dqueue
 module Grid = Advent.Grid
 
 type cell = Path | Crystal | Robot | Shelter

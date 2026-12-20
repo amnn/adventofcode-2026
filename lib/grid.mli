@@ -9,10 +9,8 @@ exception Out_of_bounds of int * int
 (** Raised when trying to access a position outside the grid bounds. *)
 
 val make : int -> int -> 'a -> 'a t
-(** [make rows cols value] creates a grid with [rows] rows and [cols] columns,
-    initialized with [value].
-
-    Raises an exception if not all the rows have the same length. *)
+(** [make width height value] creates a grid with [height] rows and [width]
+    columns, initialized with [value]. *)
 
 val copy : 'a t -> 'a t
 (** [copy grid] creates a new grid with the same dimensions and values as
@@ -20,7 +18,9 @@ val copy : 'a t -> 'a t
 
 val read : in_channel -> (char -> 'a) -> 'a t
 (** [read ic f] reads a grid from the input channel [ic], using [f] to convert
-    characters to values. *)
+    characters to values.
+
+    Raises an exception if not all the rows have the same length. *)
 
 val width : 'a t -> int
 (** [width grid] returns the number of columns in the grid. *)
